@@ -8,7 +8,10 @@ NICIUN ban real. Cheile sunt de testnet si de gist.
 """
 import os, json, statistics as st
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import ccxt, requests
+
+RO = ZoneInfo("Europe/Bucharest")   # ora României pe afișaj/alerte
 
 COINS = ["BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "LTC"]
 MIN_TRADE = 11.0
@@ -127,7 +130,7 @@ def build_phone(s):
  <div class="big">{pct}</div><div class="abs">{ab}</div>
  <div class="tot">{P:,.0f} USDT · {s['n_long']}/{s['n_coins']} în piață · cash {s['usdt']:,.0f}</div>
  {rows}
- <div class="ts">actualizat {ts} UTC · se reîmprospătează la 2 min</div>
+ <div class="ts">actualizat {ts} (ora României) · se reîmprospătează la 2 min</div>
  <div class="warn">⚠️ Cont de testnet · bani falși · niciun ban real</div>
 </div></body></html>"""
 
@@ -166,7 +169,7 @@ def main():
     profit_abs = portfolio - baseline
     profit_pct = (profit_abs / baseline * 100) if baseline else 0.0
     n_long = sum(1 for x in coins if x["holding"])
-    state = {"when": datetime.now(timezone.utc).isoformat(), "mode": "LIVE-cloud", "multi": True,
+    state = {"when": datetime.now(RO).isoformat(), "mode": "LIVE-cloud", "multi": True,
              "baseline": baseline, "portfolio": portfolio, "usdt": usdt,
              "profit_abs": profit_abs, "profit_pct": profit_pct,
              "coins": coins, "trades": trades, "n_long": n_long, "n_coins": len(COINS)}
@@ -179,7 +182,8 @@ def main():
     })
     if trades:
         tg("🤖 Bot testnet cloud (8 monede)\n" + "\n".join(trades) +
-           f"\nPortofel: {portfolio:,.0f} USDT ({profit_pct:+.2f}%)\n{n_long}/{len(COINS)} în piață")
+           f"\nPortofel: {portfolio:,.0f} USDT ({profit_pct:+.2f}%)\n{n_long}/{len(COINS)} în piață"
+           f"\n🕒 {datetime.now(RO):%H:%M} (ora României)")
     print(f"OK | {portfolio:,.0f} USDT ({profit_pct:+.2f}%) | {n_long}/{len(COINS)} | "
           + (", ".join(trades) if trades else "nimic"))
 
